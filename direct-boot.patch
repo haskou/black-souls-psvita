@@ -1,0 +1,103 @@
+diff --git a/launcher/livearea/template.xml b/launcher/livearea/template.xml
+index c62f003..24a2fc6 100644
+--- a/launcher/livearea/template.xml
++++ b/launcher/livearea/template.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+
+-<livearea style="a1" format-ver="01.00" content-rev="6">
++<livearea style="a1" format-ver="01.00" content-rev="7">
+     <livearea-background>
+         <image>bg0.png</image>
+     </livearea-background>
+diff --git a/launcher/mkxp.json b/launcher/mkxp.json
+index 763af69..2e73b75 100644
+--- a/launcher/mkxp.json
++++ b/launcher/mkxp.json
+@@ -1,5 +1,6 @@
+ {
+   "rgssVersion": 0,
++  "gameFolder": "ux0:/data/hardrpg/games/BLACK SOULS",
+   "defScreenW": 960,
+   "defScreenH": 544,
+   "fixedAspectRatio": true,
+diff --git a/launcher/release-payload.sha256 b/launcher/release-payload.sha256
+index 779e0d8..dda99f9 100644
+--- a/launcher/release-payload.sha256
++++ b/launcher/release-payload.sha256
+@@ -17,14 +17,14 @@ f8c50c79c8d023221d43d93c57c0449d97610097fb42846f61c27256afd0a0a5  licenses/TimGM
+ e18f1989333b70044b2adfb7dc2f905d0119dbdcac3bc9f4bc9d540e3a29de5b  licenses/curl.txt
+ ceb649be824da7955ac3906026c1b2020501ff7f69b9ce6240f3d21f0a87cf68  licenses/libnsgif.txt
+ a0885b0834238a325f80903f94e8f41de46e241a82f689e7bb7bd89498eb944c  licenses/math-neon.txt
+-1c5f3ebf21b50bee1c8294a50dd0f13ff607e7378d52c781d61320a17ad08b1f  mkxp.json
++c62baedf063cbba75b60c5b881da3997b5bc5f7393d05de56d902c665f992778  mkxp.json
+ 5e5f8bc352c735e25a62aa4d52bb8a1cd9a3a814199c7100ca13c80eee39d1e1  native_events.rb
+ 77da4f4d4e0a694012e41d80c94a256e10fb09f1417b2da72394fe0c088a08de  performance_patch.rb
+ 58b7ceaa8eee0ba6d2ca460f0dfd5e06af90e162f3ad345b236366e39782a065  safe_save.rb
+-6b55598c2a02a56d5ed8d6fa9b288af726b5efcd3f03310ee70bbde0bc45b44f  sce_sys/icon0.png
+-cdf8dbf001b130e515c979ddc197d213fc2b14b80a6900889ac0de4262d12b87  sce_sys/livearea/contents/bg0.png
++4ba260b4dae15d50e738d301caea980d62bdd3515620bc377415b30a83098860  sce_sys/icon0.png
++8f9f10bea7f9301453df560a8f559c2756b61f1f965885b73382181e85f214f4  sce_sys/livearea/contents/bg0.png
+ f2fc73a5abcba3ba2b21cffba4aee382f5fee20febf4b242dd47cfadab6c1c5e  sce_sys/livearea/contents/startup.png
+-1d7a2e4946a8e11f5b5d3002502a6371a5178c33f44f3c373b55da527cdcbc6a  sce_sys/livearea/contents/template.xml
++fbc2add5532cdfad3402e2d260c9d9979102a337aa2f6640c10c3b38bc63d8a7  sce_sys/livearea/contents/template.xml
+ 776cc3f88e5138a61de25341ceb48ae06b6e4f4e744e0521db84a0e12d9caf44  sce_sys/pic0.png
+ 01e1135adc0f041f566c75e46e5499fe354b3b45954d50dc7324b9a59157602a  sfx/back.ogg
+ ee75129c73720d51e9626ece3ec54b01e27a0432e0ccf59d6a7a156841a3ffd2  sfx/close.ogg
+diff --git a/scripts/package-launcher.sh b/scripts/package-launcher.sh
+index f741e00..6ceb00e 100755
+--- a/scripts/package-launcher.sh
++++ b/scripts/package-launcher.sh
+@@ -5,7 +5,7 @@ set -euo pipefail
+ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ WS=""
+ OUT=""
+-TITLE_ID="HARDRPG01"
++TITLE_ID="BLCKSOUL1"
+ PROFILE="real-vita"
+ EASY_WS=""
+ while [[ $# -gt 0 ]]; do
+@@ -61,14 +61,14 @@ PY2
+ # RGSS thread and vitaGL's pools do not fit the default budget (about 109 MiB
+ # less); EasyRPG's Vita package needs the same mode.
+ MEMORY_ARGS=(-d ATTRIBUTE2=12)
+-# One release bubble (HARDRPG01) and test bubbles that cannot be mistaken
++# One single-game bubble (BLCKSOUL1) and test bubbles that cannot be mistaken
+ # for it: any other Title ID is named "HardRPG TEST", gets the TEST artwork
+ # and shows a build stamp on its LiveArea. A Test version is never packaged
+ # as the release.
+ VERSION="$(python3 -c 'import re,sys; print(re.search(r"^#define HARDRPG_VERSION \"([^\"]+)\"$", open(sys.argv[1]).read(), re.M)[1])' "$ROOT/src/native_launcher/release.h")"
+-if [[ "$TITLE_ID" == HARDRPG01 ]]; then
+-    [[ "$VERSION" != *Test* ]] || { echo "refusing to package $VERSION as the HARDRPG01 release" >&2; exit 1; }
+-    APP_NAME='HardRPG'; ART="$ROOT/launcher/livearea"
++if [[ "$TITLE_ID" == BLCKSOUL1 ]]; then
++    [[ "$VERSION" != *Test* ]] || { echo "refusing to package $VERSION as the BLCKSOUL1 release" >&2; exit 1; }
++    APP_NAME='BLACK SOULS'; ART="$ROOT/launcher/livearea"
+     LIVEAREA_ARGS=(--release "$ROOT/src/native_launcher/release.h")
+ else
+     APP_NAME='HardRPG TEST'; ART="$ROOT/launcher/livearea-test"
+diff --git a/scripts/verify-launcher-payload.py b/scripts/verify-launcher-payload.py
+index ffd537e..fe30f71 100644
+--- a/scripts/verify-launcher-payload.py
++++ b/scripts/verify-launcher-payload.py
+@@ -84,16 +84,16 @@ def main() -> int:
+                 metadata[name] = sfo[values + offset:values + offset + size].rstrip(b'\0').decode()
+             elif fmt == 0x404 and size == 4:
+                 metadata[name] = struct.unpack_from('<I', sfo, values + offset)[0]
+-        # HARDRPG01 is the release; every other Title ID is a test bubble
++        # BLCKSOUL1 is the release; every other Title ID is a test bubble
+         # that must look like one (name, artwork, LiveArea stamp).
+-        test = metadata.get('TITLE_ID') != 'HARDRPG01'
++        test = metadata.get('TITLE_ID') != 'BLCKSOUL1'
+         release = (root / 'src/native_launcher/release.h').read_text()
+         version = re.search(r'^#define HARDRPG_VERSION "([^"]+)"$', release, re.M)[1]
+-        want_name = 'HardRPG TEST' if test else 'HardRPG'
++        want_name = 'HardRPG TEST' if test else 'BLACK SOULS'
+         if metadata.get('TITLE') != want_name or metadata.get('STITLE', want_name) != want_name:
+             raise ValueError(f'VPK title must be {want_name}')
+         if not test and 'Test' in version:
+-            raise ValueError(f'{version} cannot be packaged as the HARDRPG01 release')
++            raise ValueError(f'{version} cannot be packaged as the BLCKSOUL1 release')
+         app_version = re.search(r'^#define HARDRPG_APP_VER "([0-9]{2}\.[0-9]{2})"$', release, re.M)
+         if "launcher-backend.txt" not in names:
+             raise ValueError("package needs the HardRPG launcher")
