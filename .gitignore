@@ -1,0 +1,15 @@
+# Local game data, engine checkout and build outputs
+/game/
+/fork/
+/dist/
+/build/
+*.vpk
+*.log
+
+# Development tools
+/.agents/
+/.claude/
+/skills-lock.json
+.DS_Store
+*.crdownload
+__pycache__/
